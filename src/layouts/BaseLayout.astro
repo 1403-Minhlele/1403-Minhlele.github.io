@@ -62,22 +62,29 @@ const writeupSummaries = allWriteups.map((w) => ({
       document.addEventListener('astro:after-swap', applySavedTheme);
     </script>
   </head>
-  <body class="selection:bg-emerald-500/25 selection:text-emerald-300">
+  <body class="selection:bg-emerald-500/25 selection:text-emerald-900 dark:selection:text-emerald-300">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-emerald-600 focus:text-white focus:text-sm focus:font-mono focus:shadow-lg"
+    >
+      Skip to main content
+    </a>
+
     <!-- Subtle grid + soft ambient aura -->
-    <div class="pointer-events-none fixed inset-0 bg-subtle-grid opacity-70"></div>
-    <div class="pointer-events-none fixed -top-40 right-[-10%] w-[520px] h-[520px] rounded-full bg-emerald-500/[0.06] dark:bg-emerald-500/[0.07] blur-3xl"></div>
+    <div class="pointer-events-none fixed inset-0 bg-subtle-grid opacity-70" aria-hidden="true"></div>
+    <div class="pointer-events-none fixed -top-40 right-[-10%] w-[520px] h-[520px] rounded-full bg-emerald-500/[0.06] dark:bg-emerald-500/[0.07] blur-3xl" aria-hidden="true"></div>
 
     {readerMode ? (
-      <div class="relative z-10 min-h-screen flex flex-col">
+      <div class="relative z-10 min-h-dvh flex flex-col">
         <ReaderHeader />
 
         <div class="flex-1 w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8 flex flex-col">
-          <main class="min-w-0 flex-1 flex flex-col">
+          <main id="main-content" tabindex="-1" class="min-w-0 flex-1 flex flex-col focus:outline-none">
             <div class="flex-1">
               <slot />
             </div>
 
-            <footer class="mt-14 pt-6 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs font-mono text-slate-500">
+            <footer class="mt-14 pt-6 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs font-mono text-slate-600 dark:text-slate-400">
               <span>© {new Date().getFullYear()} {PROFILE.name} ({PROFILE.handle})</span>
               <span>Built with Astro · Tailwind · GitHub Pages</span>
             </footer>
@@ -89,12 +96,12 @@ const writeupSummaries = allWriteups.map((w) => ({
         <div class="grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)] gap-8 lg:gap-12 items-start">
           <Sidebar writeupCount={allWriteups.length} />
 
-          <main class="min-w-0 flex flex-col min-h-[calc(100vh-5rem)]">
+          <main id="main-content" tabindex="-1" class="min-w-0 flex flex-col min-h-[calc(100dvh-5rem)] focus:outline-none">
             <div class="flex-1">
               <slot />
             </div>
 
-            <footer class="mt-14 pt-6 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs font-mono text-slate-500">
+            <footer class="mt-14 pt-6 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs font-mono text-slate-600 dark:text-slate-400">
               <span>© {new Date().getFullYear()} {PROFILE.name} ({PROFILE.handle})</span>
               <span>Built with Astro · Tailwind · GitHub Pages</span>
             </footer>
@@ -107,66 +114,132 @@ const writeupSummaries = allWriteups.map((w) => ({
 
     <script is:inline>
       function initGlobalUI() {
-        // Theme toggles
+        // Theme toggles + ARIA state sync
+        const syncThemeButtons = () => {
+          const isDark = document.documentElement.classList.contains('dark');
+          document.querySelectorAll('[data-toggle-theme]').forEach((btn) => {
+            btn.setAttribute('aria-pressed', String(isDark));
+            btn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+          });
+        };
+
         document.querySelectorAll('[data-toggle-theme]').forEach((btn) => {
           btn.onclick = () => {
             const isDark = document.documentElement.classList.toggle('dark');
             try {
               localStorage.setItem('krinoa-theme', isDark ? 'dark' : 'light');
             } catch (e) {}
+            syncThemeButtons();
           };
         });
+        syncThemeButtons();
 
         // Mobile drawer
         const menuBtn = document.getElementById('mobile-menu-toggle');
         const drawer = document.getElementById('mobile-nav-drawer');
+        const setDrawerOpen = (open, restoreFocus = false) => {
+          if (!menuBtn || !drawer) return;
+          drawer.classList.toggle('hidden', !open);
+          drawer.classList.toggle('flex', open);
+          menuBtn.setAttribute('aria-expanded', String(open));
+          const openIcon = menuBtn.querySelector('[data-menu-open-icon]');
+          const closeIcon = menuBtn.querySelector('[data-menu-close-icon]');
+          openIcon?.classList.toggle('hidden', open);
+          closeIcon?.classList.toggle('hidden', !open);
+          if (!open && restoreFocus) menuBtn.focus();
+        };
+
         if (menuBtn && drawer) {
           menuBtn.onclick = () => {
-            const isHidden = drawer.classList.toggle('hidden');
-            drawer.classList.toggle('flex', !isHidden);
-            menuBtn.setAttribute('aria-expanded', String(!isHidden));
+            const isCurrentlyOpen = !drawer.classList.contains('hidden');
+            setDrawerOpen(!isCurrentlyOpen);
           };
+          drawer.querySelectorAll('a').forEach((link) => {
+            link.onclick = () => setDrawerOpen(false);
+          });
         }
 
-        // Command palette
+        // Command palette (WAI-ARIA dialog with focus trap & keyboard nav)
         const palette = document.getElementById('cmd-palette');
+        const panel = document.getElementById('cmd-palette-panel');
         const input = document.getElementById('cmd-input');
+        const closeBtn = document.getElementById('cmd-close');
+        const emptyEl = document.getElementById('cmd-empty');
         const items = Array.from(document.querySelectorAll('[data-cmd-item]'));
+        let lastFocused = null;
+        let activeIndex = -1;
+
+        const getVisibleItems = () => items.filter((el) => el.style.display !== 'none');
+
+        const setActiveIndex = (idx) => {
+          const visible = getVisibleItems();
+          items.forEach((el) => {
+            el.classList.remove('bg-emerald-500/15', 'text-emerald-700', 'dark:text-emerald-300');
+            el.removeAttribute('data-active');
+          });
+          if (!visible.length) {
+            activeIndex = -1;
+            return;
+          }
+          activeIndex = ((idx % visible.length) + visible.length) % visible.length;
+          const target = visible[activeIndex];
+          target.classList.add('bg-emerald-500/15', 'text-emerald-700', 'dark:text-emerald-300');
+          target.setAttribute('data-active', 'true');
+          target.scrollIntoView({ block: 'nearest' });
+        };
+
+        const filterItems = (q) => {
+          const term = q.trim().toLowerCase();
+          let shown = 0;
+          items.forEach((el) => {
+            const hay = el.getAttribute('data-search') || '';
+            const match = !term || hay.includes(term);
+            el.style.display = match ? 'flex' : 'none';
+            if (match) shown++;
+          });
+          if (emptyEl) emptyEl.classList.toggle('hidden', shown > 0);
+          setActiveIndex(shown > 0 ? 0 : -1);
+        };
 
         const openPalette = () => {
           if (!palette) return;
+          lastFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+          setDrawerOpen(false);
           palette.classList.remove('hidden');
           palette.classList.add('flex');
           if (input) {
             input.value = '';
             filterItems('');
-            setTimeout(() => input.focus(), 10);
+            requestAnimationFrame(() => input.focus());
           }
         };
 
-        const closePalette = () => {
-          if (!palette) return;
+        const closePalette = (restoreFocus = true) => {
+          if (!palette || palette.classList.contains('hidden')) return;
           palette.classList.add('hidden');
           palette.classList.remove('flex');
-        };
-
-        const filterItems = (q) => {
-          const term = q.trim().toLowerCase();
-          items.forEach((el) => {
-            const hay = el.getAttribute('data-search') || '';
-            el.style.display = !term || hay.includes(term) ? 'flex' : 'none';
-          });
+          if (restoreFocus && lastFocused && lastFocused.isConnected) {
+            lastFocused.focus();
+          }
         };
 
         document.querySelectorAll('[data-open-cmd]').forEach((btn) => {
           btn.onclick = openPalette;
         });
 
+        if (closeBtn) {
+          closeBtn.onclick = () => closePalette(true);
+        }
+
         if (palette) {
           palette.onclick = (e) => {
-            if (e.target === palette) closePalette();
+            if (e.target === palette) closePalette(true);
           };
         }
+
+        items.forEach((el) => {
+          el.onclick = () => closePalette(false);
+        });
 
         if (input) {
           input.oninput = (e) => filterItems(e.target.value);
@@ -177,9 +250,48 @@ const writeupSummaries = allWriteups.map((w) => ({
           if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
             e.preventDefault();
             if (palette && palette.classList.contains('hidden')) openPalette();
-            else closePalette();
-          } else if (e.key === 'Escape') {
-            closePalette();
+            else closePalette(true);
+            return;
+          }
+
+          if (palette && !palette.classList.contains('hidden')) {
+            if (e.key === 'Escape') {
+              e.preventDefault();
+              closePalette(true);
+            } else if (e.key === 'ArrowDown') {
+              e.preventDefault();
+              setActiveIndex(activeIndex + 1);
+            } else if (e.key === 'ArrowUp') {
+              e.preventDefault();
+              setActiveIndex(activeIndex - 1);
+            } else if (e.key === 'Enter' && document.activeElement === input) {
+              const visible = getVisibleItems();
+              if (activeIndex >= 0 && visible[activeIndex]) {
+                e.preventDefault();
+                visible[activeIndex].click();
+              }
+            } else if (e.key === 'Tab' && panel) {
+              const focusables = Array.from(
+                panel.querySelectorAll('a[href], button:not([disabled]), input:not([disabled])')
+              ).filter((el) => el.offsetParent !== null);
+              if (focusables.length) {
+                const first = focusables[0];
+                const last = focusables[focusables.length - 1];
+                if (e.shiftKey && document.activeElement === first) {
+                  e.preventDefault();
+                  last.focus();
+                } else if (!e.shiftKey && document.activeElement === last) {
+                  e.preventDefault();
+                  first.focus();
+                }
+              }
+            }
+            return;
+          }
+
+          if (e.key === 'Escape' && drawer && !drawer.classList.contains('hidden')) {
+            e.preventDefault();
+            setDrawerOpen(false, true);
           }
         };
         window.addEventListener('keydown', window.__krinoaKeyHandler);

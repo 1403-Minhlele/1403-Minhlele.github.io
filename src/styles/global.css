@@ -10,12 +10,25 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
     overflow-x: clip;
   }
 
   body {
     @apply bg-slate-50 text-slate-800 dark:bg-[#090c10] dark:text-slate-200 font-sans transition-colors duration-300 antialiased;
     overflow-x: clip;
+  }
+
+  a,
+  button,
+  summary,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  :where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid #10b981;
+    outline-offset: 2px;
   }
 }
 
@@ -88,7 +101,17 @@
 .prose-article {
   min-width: 0;
   overflow-wrap: break-word;
-  font-size: 0.96875rem;
+  font-size: 1rem;
+}
+.prose-article h1,
+.prose-article h2,
+.prose-article h3,
+.prose-article h4,
+.prose-article p,
+.prose-article ul,
+.prose-article ol,
+.prose-article blockquote {
+  max-width: 72ch;
 }
 .prose-article h1 {
   @apply text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-50 mt-6 mb-4 pb-2 border-b border-slate-200 dark:border-slate-800/80 tracking-tight scroll-mt-20;

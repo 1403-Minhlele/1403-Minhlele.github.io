@@ -25,7 +25,7 @@ function formatDate(d: Date) {
         <h2 class="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
           Skills
         </h2>
-        <span class="text-xs font-mono text-slate-500">02 // TOOLKIT</span>
+        <span class="text-xs font-mono text-slate-600 dark:text-slate-400">02 // TOOLKIT</span>
       </div>
       <div class="flex flex-wrap gap-2">
         {SKILLS.map((skill) => (
@@ -67,7 +67,7 @@ function formatDate(d: Date) {
                   <span class="font-semibold text-slate-900 dark:text-slate-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
                     {project.name}
                   </span>
-                  <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                  <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
                     {project.tag}
                   </span>
                 </div>
@@ -108,7 +108,7 @@ function formatDate(d: Date) {
             class="group p-4 rounded-xl bg-white dark:bg-[#0d1117] border border-slate-200/90 dark:border-slate-800/90 hover:border-emerald-500/45 dark:hover:border-emerald-500/40 shadow-sm hover:shadow-md hover:shadow-emerald-500/5 hover:-translate-y-0.5 transition-all flex flex-col justify-between gap-3"
           >
             <div class="space-y-2">
-              <div class="flex items-center justify-between gap-2 text-xs font-mono text-slate-500 dark:text-slate-400">
+              <div class="flex items-center justify-between gap-2 text-xs font-mono text-slate-600 dark:text-slate-400">
                 <span class="text-emerald-700 dark:text-emerald-400">{wu.data.platform}</span>
                 <span>{formatDate(wu.data.date)}</span>
               </div>
@@ -120,10 +120,10 @@ function formatDate(d: Date) {
               </p>
             </div>
             <div class="flex items-center justify-between pt-1">
-              <span class="text-[11px] font-mono text-slate-500">
+              <span class="text-[11px] font-mono text-slate-600 dark:text-slate-400">
                 #{wu.data.tags[0]}
               </span>
-              <span class="inline-flex items-center gap-1 text-xs font-mono text-slate-400 group-hover:text-emerald-500 transition-colors">
+              <span class="inline-flex items-center gap-1 text-xs font-mono text-slate-600 dark:text-slate-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
                 Read ↗
               </span>
             </div>
@@ -139,7 +139,7 @@ function formatDate(d: Date) {
           <h2 class="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
             Education
           </h2>
-          <span class="text-xs font-mono text-slate-500">BACKGROUND</span>
+          <span class="text-xs font-mono text-slate-600 dark:text-slate-400">BACKGROUND</span>
         </div>
         {EDUCATION.map((edu) => (
           <div class="flex items-start gap-3.5 p-4 rounded-xl bg-white dark:bg-[#0d1117] border border-slate-200/90 dark:border-slate-800/90">
@@ -153,7 +153,7 @@ function formatDate(d: Date) {
             <div>
               <div class="font-semibold text-slate-900 dark:text-slate-100">{edu.school}</div>
               <div class="text-sm text-slate-600 dark:text-slate-400 mt-0.5">{edu.program}</div>
-              <div class="text-xs font-mono text-slate-500 mt-1">{edu.period}</div>
+              <div class="text-xs font-mono text-slate-600 dark:text-slate-400 mt-1">{edu.period}</div>
             </div>
           </div>
         ))}
@@ -166,8 +166,8 @@ function formatDate(d: Date) {
         <ol class="relative border-l border-slate-200 dark:border-slate-800 ml-2 space-y-6">
           {TIMELINE.map((item) => (
             <li class="pl-6 relative">
-              <span class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-4 ring-slate-50 dark:ring-[#090c10]"></span>
-              <div class="text-xs font-mono text-slate-500">{item.date}</div>
+              <span class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-4 ring-slate-50 dark:ring-[#090c10]" aria-hidden="true"></span>
+              <div class="text-xs font-mono text-slate-600 dark:text-slate-400">{item.date}</div>
               <div class="font-semibold text-slate-900 dark:text-slate-100 mt-0.5">{item.title}</div>
               <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">{item.detail}</p>
             </li>

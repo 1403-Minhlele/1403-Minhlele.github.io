@@ -47,8 +47,8 @@ const commandItems = [
     id="cmd-palette-panel"
     class="w-full max-w-lg rounded-2xl bg-white dark:bg-[#0d1117] border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden"
   >
-    <div class="flex items-center gap-3 px-4 py-3.5 border-b border-slate-200 dark:border-slate-800">
-      <svg class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <div class="flex items-center gap-2.5 px-4 py-3 border-b border-slate-200 dark:border-slate-800 focus-within:border-emerald-500/60 transition-colors">
+      <svg class="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="11" cy="11" r="8"></circle>
         <path d="m21 21-4.3-4.3"></path>
       </svg>
@@ -56,12 +56,23 @@ const commandItems = [
         id="cmd-input"
         type="text"
         placeholder="Jump to pages, writeups, projects..."
+        aria-label="Search commands, writeups, and projects"
         autocomplete="off"
-        class="w-full bg-transparent text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none"
+        class="w-full bg-transparent text-base sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none"
       />
-      <kbd class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700">
+      <kbd class="hidden sm:inline-block text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 shrink-0">
         ESC
       </kbd>
+      <button
+        type="button"
+        id="cmd-close"
+        aria-label="Close command palette"
+        class="inline-flex items-center justify-center w-9 h-9 -mr-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"></path>
+        </svg>
+      </button>
     </div>
 
     <div id="cmd-list" class="max-h-80 overflow-y-auto p-2 space-y-0.5">
@@ -75,9 +86,16 @@ const commandItems = [
           class="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-sm text-slate-700 dark:text-slate-300 hover:bg-emerald-500/15 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors"
         >
           <span class="truncate">{item.label}</span>
-          <span class="text-[11px] font-mono text-slate-400 shrink-0">{item.meta}</span>
+          <span class="text-[11px] font-mono text-slate-600 dark:text-slate-400 shrink-0">{item.meta}</span>
         </a>
       ))}
+      <div
+        id="cmd-empty"
+        class="hidden px-4 py-8 text-center text-xs font-mono text-slate-600 dark:text-slate-400"
+        aria-live="polite"
+      >
+        No matching pages, writeups, or projects.
+      </div>
     </div>
   </div>
 </div>
