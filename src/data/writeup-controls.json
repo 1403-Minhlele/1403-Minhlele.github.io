@@ -1,10 +1,15 @@
 {
-  "updatedAt": "2027-01-01T17:37:42.690Z",
+  "updatedAt": "2027-01-01T17:45:04.019Z",
   "globalLock": {
     "enabled": false,
     "message": "All CTF writeups are temporarily locked by the administrator."
   },
-  "controls": {},
+  "controls": {
+    "holdtheflag-writeup": {
+      "hidden": true,
+      "locked": false
+    }
+  },
   "study": {
     "globalLock": {
       "enabled": false,
