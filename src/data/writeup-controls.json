@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01T17:45:04.019Z",
+  "updatedAt": "2027-01-01T19:15:08.328Z",
   "globalLock": {
     "enabled": false,
     "message": "All CTF writeups are temporarily locked by the administrator."
@@ -22,6 +22,11 @@
       "enabled": true,
       "message": "Projects & Tools are temporarily locked by the administrator."
     },
-    "controls": {}
+    "controls": {
+      "wucitief": {
+        "hidden": true,
+        "locked": false
+      }
+    }
   }
 }
