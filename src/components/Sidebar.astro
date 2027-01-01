@@ -1,6 +1,7 @@
 ---
 import { PROFILE, PROJECTS } from '../data/site';
 import { STUDY_SUBJECTS } from '../data/study';
+import { isProjectHidden, isStudyHidden } from '../utils/writeupControls';
 import KrinoaLogo from './KrinoaLogo.astro';
 
 interface Props {
@@ -8,6 +9,8 @@ interface Props {
 }
 
 const { writeupCount } = Astro.props;
+const visibleProjectCount = PROJECTS.filter((p) => !isProjectHidden(p.id)).length;
+const visibleStudyCount = STUDY_SUBJECTS.filter((s) => !isStudyHidden(s.slug)).length;
 const pathname = Astro.url.pathname;
 const isHome = pathname === '/';
 
@@ -203,13 +206,13 @@ const navItems = [
       </a>
       <a href="/projects" class="group border-x border-slate-200/80 dark:border-slate-800/80">
         <div class="font-mono text-sm font-bold text-slate-900 dark:text-white group-hover:text-emerald-500 transition-colors">
-          {PROJECTS.length}
+          {visibleProjectCount}
         </div>
         <div class="text-[10px] font-mono text-slate-600 dark:text-slate-400">Projects</div>
       </a>
       <a href="/study" class="group rounded-md">
         <div class="font-mono text-sm font-bold text-emerald-600 dark:text-emerald-400 group-hover:text-emerald-500 transition-colors">
-          {STUDY_SUBJECTS.length}
+          {visibleStudyCount}
         </div>
         <div class="text-[10px] font-mono text-slate-600 dark:text-slate-400">Subjects</div>
       </a>
