@@ -1,11 +1,15 @@
 import rss from '@astrojs/rss';
 import { getCollection } from 'astro:content';
 import type { APIContext } from 'astro';
+import { isWriteupHidden, getWriteupLockState } from '../utils/writeupControls';
 
 export async function GET(context: APIContext) {
-  const writeups = (await getCollection('writeups', ({ data }) => !data.draft)).sort(
-    (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
-  );
+  const writeups = (
+    await getCollection(
+      'writeups',
+      ({ id, data }) => !data.draft && !isWriteupHidden(id) && !getWriteupLockState(id).locked
+    )
+  ).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
   return rss({
     title: 'Krinoa · Security Portfolio & CTF Writeups',

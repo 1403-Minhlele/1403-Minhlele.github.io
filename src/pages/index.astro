@@ -3,11 +3,18 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import QuickCards from '../components/QuickCards.astro';
 import { SKILLS, PROJECTS, EDUCATION, TIMELINE } from '../data/site';
+import {
+  isWriteupHidden,
+  getWriteupLockState,
+  isProjectHidden,
+  getProjectLockState,
+} from '../utils/writeupControls';
 
-const allWriteups = (await getCollection('writeups', ({ data }) => !data.draft)).sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
-);
+const allWriteups = (
+  await getCollection('writeups', ({ id, data }) => !data.draft && !isWriteupHidden(id))
+).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 const recentWriteups = allWriteups.slice(0, 4);
+const featuredProjects = PROJECTS.filter((p) => !isProjectHidden(p.id)).slice(0, 3);
 
 function formatDate(d: Date) {
   return d.toISOString().slice(0, 10);
@@ -54,33 +61,68 @@ function formatDate(d: Date) {
       </div>
 
       <div class="divide-y divide-slate-200/80 dark:divide-slate-800/80 rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#0d1117] overflow-hidden">
-        {PROJECTS.slice(0, 3).map((project) => (
-          <a
-            href={project.url}
-            target="_blank"
-            rel="noreferrer"
-            class="group block p-4 sm:p-5 hover:bg-slate-50 dark:hover:bg-[#111722] transition-colors"
-          >
-            <div class="flex items-start justify-between gap-4">
-              <div class="space-y-1.5 min-w-0">
-                <div class="flex flex-wrap items-center gap-2.5">
-                  <span class="font-semibold text-slate-900 dark:text-slate-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
-                    {project.name}
-                  </span>
-                  <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
-                    {project.tag}
-                  </span>
+        {featuredProjects.map((project) => {
+          const projLock = getProjectLockState(project.id);
+          if (projLock.locked) {
+            return (
+              <div class="block p-4 sm:p-5 bg-amber-500/[0.03]">
+                <div class="flex items-start justify-between gap-4">
+                  <div class="space-y-1.5 min-w-0">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                      <span class="font-semibold text-slate-900 dark:text-slate-100">
+                        {project.name}
+                      </span>
+                      <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
+                        {project.tag}
+                      </span>
+                      <span class="inline-flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
+                        <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+                          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                        <span>Locked</span>
+                      </span>
+                    </div>
+                    <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                      {projLock.reason}
+                    </p>
+                  </div>
+                  <svg class="w-4 h-4 shrink-0 text-amber-500 mt-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                  </svg>
                 </div>
-                <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                  {project.description}
-                </p>
               </div>
-              <svg class="w-4 h-4 shrink-0 text-slate-400 group-hover:text-emerald-500 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 mt-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M7 7h10v10M7 17 17 7"></path>
-              </svg>
-            </div>
-          </a>
-        ))}
+            );
+          }
+          return (
+            <a
+              href={project.url}
+              target="_blank"
+              rel="noreferrer"
+              class="group block p-4 sm:p-5 hover:bg-slate-50 dark:hover:bg-[#111722] transition-colors"
+            >
+              <div class="flex items-start justify-between gap-4">
+                <div class="space-y-1.5 min-w-0">
+                  <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="font-semibold text-slate-900 dark:text-slate-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                      {project.name}
+                    </span>
+                    <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
+                      {project.tag}
+                    </span>
+                  </div>
+                  <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                    {project.description}
+                  </p>
+                </div>
+                <svg class="w-4 h-4 shrink-0 text-slate-400 group-hover:text-emerald-500 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 mt-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M7 7h10v10M7 17 17 7"></path>
+                </svg>
+              </div>
+            </a>
+          );
+        })}
       </div>
     </section>
 
@@ -102,33 +144,47 @@ function formatDate(d: Date) {
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-        {recentWriteups.map((wu) => (
-          <a
-            href={`/writeups/${wu.id}`}
-            class="group p-4 rounded-xl bg-white dark:bg-[#0d1117] border border-slate-200/90 dark:border-slate-800/90 hover:border-emerald-500/45 dark:hover:border-emerald-500/40 shadow-sm hover:shadow-md hover:shadow-emerald-500/5 hover:-translate-y-0.5 transition-all flex flex-col justify-between gap-3"
-          >
-            <div class="space-y-2">
-              <div class="flex items-center justify-between gap-2 text-xs font-mono text-slate-600 dark:text-slate-400">
-                <span class="text-emerald-700 dark:text-emerald-400">{wu.data.platform}</span>
-                <span>{formatDate(wu.data.date)}</span>
+        {recentWriteups.map((wu) => {
+          const lockState = getWriteupLockState(wu.id);
+          return (
+            <a
+              href={`/writeups/${wu.id}`}
+              class="group p-4 rounded-xl bg-white dark:bg-[#0d1117] border border-slate-200/90 dark:border-slate-800/90 hover:border-emerald-500/45 dark:hover:border-emerald-500/40 shadow-sm hover:shadow-md hover:shadow-emerald-500/5 hover:-translate-y-0.5 transition-all flex flex-col justify-between gap-3"
+            >
+              <div class="space-y-2">
+                <div class="flex items-center justify-between gap-2 text-xs font-mono text-slate-600 dark:text-slate-400">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="text-emerald-700 dark:text-emerald-400 truncate">{wu.data.platform}</span>
+                    {lockState.locked && (
+                      <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 shrink-0">
+                        <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+                          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                        <span>Locked</span>
+                      </span>
+                    )}
+                  </div>
+                  <span class="shrink-0">{formatDate(wu.data.date)}</span>
+                </div>
+                <h3 class="font-semibold text-slate-900 dark:text-slate-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                  {wu.data.title}
+                </h3>
+                <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-2">
+                  {lockState.locked ? lockState.reason : wu.data.summary}
+                </p>
               </div>
-              <h3 class="font-semibold text-slate-900 dark:text-slate-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
-                {wu.data.title}
-              </h3>
-              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-2">
-                {wu.data.summary}
-              </p>
-            </div>
-            <div class="flex items-center justify-between pt-1">
-              <span class="text-[11px] font-mono text-slate-600 dark:text-slate-400">
-                #{wu.data.tags[0]}
-              </span>
-              <span class="inline-flex items-center gap-1 text-xs font-mono text-slate-600 dark:text-slate-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
-                Read ↗
-              </span>
-            </div>
-          </a>
-        ))}
+              <div class="flex items-center justify-between pt-1">
+                <span class="text-[11px] font-mono text-slate-600 dark:text-slate-400">
+                  #{wu.data.tags[0]}
+                </span>
+                <span class="inline-flex items-center gap-1 text-xs font-mono text-slate-600 dark:text-slate-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                  {lockState.locked ? 'Locked' : 'Read ↗'}
+                </span>
+              </div>
+            </a>
+          );
+        })}
       </div>
     </section>
 

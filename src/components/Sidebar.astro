@@ -1,5 +1,6 @@
 ---
 import { PROFILE, PROJECTS } from '../data/site';
+import { STUDY_SUBJECTS } from '../data/study';
 import KrinoaLogo from './KrinoaLogo.astro';
 
 interface Props {
@@ -14,6 +15,7 @@ const navItems = [
   { href: '/', label: 'Overview', active: isHome },
   { href: '/writeups', label: 'Writeups', active: pathname.startsWith('/writeups') },
   { href: '/projects', label: 'Projects & Tools', active: pathname.startsWith('/projects') },
+  { href: '/study', label: 'Study Space', active: pathname.startsWith('/study') },
 ];
 ---
 
@@ -205,12 +207,12 @@ const navItems = [
         </div>
         <div class="text-[10px] font-mono text-slate-600 dark:text-slate-400">Projects</div>
       </a>
-      <div>
-        <div class="font-mono text-sm font-bold text-emerald-600 dark:text-emerald-400">
-          DFIR
+      <a href="/study" class="group rounded-md">
+        <div class="font-mono text-sm font-bold text-emerald-600 dark:text-emerald-400 group-hover:text-emerald-500 transition-colors">
+          {STUDY_SUBJECTS.length}
         </div>
-        <div class="text-[10px] font-mono text-slate-600 dark:text-slate-400">Focus</div>
-      </div>
+        <div class="text-[10px] font-mono text-slate-600 dark:text-slate-400">Subjects</div>
+      </a>
     </div>
 
     <!-- Route Navigation (desktop) -->

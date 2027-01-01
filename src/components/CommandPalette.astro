@@ -1,5 +1,11 @@
 ---
 import { PROFILE, PROJECTS } from '../data/site';
+import { STUDY_SUBJECTS } from '../data/study';
+import {
+  getProjectLockState,
+  isProjectHidden,
+  isStudyHidden,
+} from '../utils/writeupControls';
 
 interface WriteupSummary {
   slug: string;
@@ -12,12 +18,24 @@ interface Props {
 }
 
 const { writeups } = Astro.props;
+const visibleStudy = STUDY_SUBJECTS.filter((s) => !isStudyHidden(s.slug));
+const visibleUnlockedProjects = PROJECTS.filter(
+  (p) => !isProjectHidden(p.id) && !getProjectLockState(p.id).locked
+);
 
 const commandItems = [
   { label: 'Overview', group: 'Pages', meta: '/', href: '/', external: false },
   { label: 'CTF Writeups', group: 'Pages', meta: '/writeups', href: '/writeups', external: false },
   { label: 'Projects & Tools', group: 'Pages', meta: '/projects', href: '/projects', external: false },
+  { label: 'Study Space', group: 'Pages', meta: '/study', href: '/study', external: false },
   { label: 'RSS Feed', group: 'Pages', meta: '/rss.xml', href: '/rss.xml', external: false },
+  ...visibleStudy.map((s) => ({
+    label: `${s.name} · ${s.englishName}`,
+    group: 'Study Space',
+    meta: s.group,
+    href: `/study/${s.slug}`,
+    external: false,
+  })),
   ...writeups.map((w) => ({
     label: w.title,
     group: 'Writeups',
@@ -25,7 +43,7 @@ const commandItems = [
     href: `/writeups/${w.slug}`,
     external: false,
   })),
-  ...PROJECTS.map((p) => ({
+  ...visibleUnlockedProjects.map((p) => ({
     label: p.name,
     group: 'Projects',
     meta: p.tag,

@@ -4,7 +4,7 @@ import { getCollection } from 'astro:content';
 import Sidebar from '../components/Sidebar.astro';
 import ReaderHeader from '../components/ReaderHeader.astro';
 import CommandPalette from '../components/CommandPalette.astro';
-import { PROFILE } from '../data/site';
+import { isWriteupHidden } from '../utils/writeupControls';
 import '../styles/global.css';
 
 interface Props {
@@ -19,9 +19,9 @@ const {
   readerMode = false,
 } = Astro.props;
 
-const allWriteups = (await getCollection('writeups', ({ data }) => !data.draft)).sort(
-  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
-);
+const allWriteups = (
+  await getCollection('writeups', ({ id, data }) => !data.draft && !isWriteupHidden(id))
+).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
 const writeupSummaries = allWriteups.map((w) => ({
   slug: w.id,
@@ -83,11 +83,6 @@ const writeupSummaries = allWriteups.map((w) => ({
             <div class="flex-1">
               <slot />
             </div>
-
-            <footer class="mt-14 pt-6 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs font-mono text-slate-600 dark:text-slate-400">
-              <span>© {new Date().getFullYear()} {PROFILE.name} ({PROFILE.handle})</span>
-              <span>Built with Astro · Tailwind · GitHub Pages</span>
-            </footer>
           </main>
         </div>
       </div>
@@ -100,11 +95,6 @@ const writeupSummaries = allWriteups.map((w) => ({
             <div class="flex-1">
               <slot />
             </div>
-
-            <footer class="mt-14 pt-6 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs font-mono text-slate-600 dark:text-slate-400">
-              <span>© {new Date().getFullYear()} {PROFILE.name} ({PROFILE.handle})</span>
-              <span>Built with Astro · Tailwind · GitHub Pages</span>
-            </footer>
           </main>
         </div>
       </div>

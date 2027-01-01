@@ -3,11 +3,12 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import KrinoaLogo from '../../components/KrinoaLogo.astro';
 import { PROFILE } from '../../data/site';
+import { isWriteupHidden, getWriteupLockState } from '../../utils/writeupControls';
 
 export async function getStaticPaths() {
-  const writeups = (await getCollection('writeups', ({ data }) => !data.draft)).sort(
-    (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
-  );
+  const writeups = (
+    await getCollection('writeups', ({ id, data }) => !data.draft && !isWriteupHidden(id))
+  ).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
   return writeups.map((entry, idx) => ({
     params: { slug: entry.id },
@@ -20,9 +21,11 @@ export async function getStaticPaths() {
 }
 
 const { entry, prevEntry, nextEntry } = Astro.props;
-const { Content, headings } = await render(entry);
-const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
-const hasToc = tocHeadings.length > 1;
+const lockState = getWriteupLockState(entry.id);
+const rendered = lockState.locked ? null : await render(entry);
+const Content = rendered?.Content;
+const tocHeadings = rendered ? rendered.headings.filter((h) => h.depth >= 2 && h.depth <= 3) : [];
+const hasToc = !lockState.locked && tocHeadings.length > 1;
 const formattedDate = entry.data.date.toISOString().slice(0, 10);
 ---
 
@@ -68,7 +71,7 @@ const formattedDate = entry.data.date.toISOString().slice(0, 10);
           <span id="copy-page-link-label">Copy link</span>
         </button>
 
-        {entry.data.sourceUrl && (
+        {!lockState.locked && entry.data.sourceUrl && (
           <a
             href={entry.data.sourceUrl}
             target="_blank"
@@ -150,13 +153,46 @@ const formattedDate = entry.data.date.toISOString().slice(0, 10);
           </details>
         )}
 
-        <!-- Pre-rendered Markdown Body -->
-        <article
-          id="article-body"
-          class="rounded-2xl bg-white dark:bg-[#0d1117] border border-slate-200/90 dark:border-slate-800/90 p-5 sm:p-8 lg:p-10 shadow-sm prose-article"
-        >
-          <Content />
-        </article>
+        <!-- Pre-rendered Markdown Body (omitted from static HTML when locked) -->
+        {lockState.locked ? (
+          <section
+            aria-label="Locked writeup"
+            class="rounded-2xl bg-white dark:bg-[#0d1117] border border-amber-500/35 p-8 sm:p-12 shadow-sm text-center space-y-4"
+          >
+            <div class="w-12 h-12 mx-auto rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+            </div>
+            <div class="space-y-1.5">
+              <p class="text-xs font-mono uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                {lockState.isGlobal ? 'Global Blog Lock Active' : 'Restricted Writeup'}
+              </p>
+              <h2 class="text-xl font-bold text-slate-900 dark:text-white">
+                This writeup is currently locked
+              </h2>
+              <p class="text-sm text-slate-600 dark:text-slate-400 max-w-lg mx-auto leading-relaxed">
+                {lockState.reason}
+              </p>
+            </div>
+            <div class="pt-2">
+              <a
+                href="/writeups"
+                class="inline-flex items-center gap-2 min-h-10 px-4 py-2 rounded-lg text-xs font-mono bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 transition-colors"
+              >
+                <span>← Browse other writeups</span>
+              </a>
+            </div>
+          </section>
+        ) : (
+          <article
+            id="article-body"
+            class="rounded-2xl bg-white dark:bg-[#0d1117] border border-slate-200/90 dark:border-slate-800/90 p-5 sm:p-8 lg:p-10 shadow-sm prose-article"
+          >
+            {Content && <Content />}
+          </article>
+        )}
 
         <!-- Compact Author Footer Card (relocated profile info) -->
         <section

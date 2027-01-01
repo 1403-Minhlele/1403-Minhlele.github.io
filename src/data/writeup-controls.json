@@ -1,0 +1,22 @@
+{
+  "updatedAt": "2027-01-01T00:00:00.000Z",
+  "globalLock": {
+    "enabled": false,
+    "message": "All CTF writeups are temporarily locked by the administrator."
+  },
+  "controls": {},
+  "study": {
+    "globalLock": {
+      "enabled": false,
+      "message": "Study Space is temporarily locked by the administrator."
+    },
+    "controls": {}
+  },
+  "projects": {
+    "globalLock": {
+      "enabled": false,
+      "message": "Projects & Tools are temporarily locked by the administrator."
+    },
+    "controls": {}
+  }
+}
