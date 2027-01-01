@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { PROFILE } from '../../data/site';
 
 export async function getStaticPaths() {
   const writeups = (await getCollection('writeups', ({ data }) => !data.draft)).sort(
@@ -20,10 +21,11 @@ export async function getStaticPaths() {
 const { entry, prevEntry, nextEntry } = Astro.props;
 const { Content, headings } = await render(entry);
 const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+const hasToc = tocHeadings.length > 1;
 const formattedDate = entry.data.date.toISOString().slice(0, 10);
 ---
 
-<BaseLayout title={`${entry.data.title} · Krinoa`} description={entry.data.summary}>
+<BaseLayout title={`${entry.data.title} · Krinoa`} description={entry.data.summary} readerMode={true}>
   <!-- Reading progress bar -->
   <div class="fixed top-0 left-0 right-0 h-0.5 bg-transparent z-50 pointer-events-none">
     <div id="reading-progress" class="h-full bg-gradient-to-r from-emerald-500 to-cyan-400 w-0 transition-[width] duration-150"></div>
@@ -39,7 +41,24 @@ const formattedDate = entry.data.date.toISOString().slice(0, 10);
         <span>← /writeups</span>
       </a>
 
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        {hasToc && (
+          <button
+            type="button"
+            id="toggle-wide-mode"
+            aria-pressed="false"
+            class="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-mono text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 bg-white dark:bg-[#0d1117] border border-slate-200 dark:border-slate-800 transition-colors cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <polyline points="9 21 3 21 3 15"></polyline>
+              <line x1="21" y1="3" x2="14" y2="10"></line>
+              <line x1="3" y1="21" x2="10" y2="14"></line>
+            </svg>
+            <span id="toggle-wide-label">Expand width</span>
+          </button>
+        )}
+
         <button
           type="button"
           id="copy-page-link"
@@ -61,90 +80,224 @@ const formattedDate = entry.data.date.toISOString().slice(0, 10);
       </div>
     </div>
 
-    <!-- Article Header -->
-    <header class="pb-6 mb-6 border-b border-slate-200/80 dark:border-slate-800/80 space-y-3">
-      <div class="flex flex-wrap items-center gap-3 text-xs font-mono text-slate-500 dark:text-slate-400">
-        <span class="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20">
-          {entry.data.platform}
-        </span>
-        <span>{formattedDate}</span>
-        <span>{entry.data.readTime}</span>
-      </div>
-
-      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-        {entry.data.title}
-      </h1>
-
-      <div class="flex flex-wrap gap-1.5 pt-1">
-        {entry.data.tags.map((tag) => (
-          <span class="text-xs font-mono px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800/70 text-slate-600 dark:text-slate-400 border border-slate-200/80 dark:border-slate-700/60">
-            #{tag}
-          </span>
-        ))}
-      </div>
-    </header>
-
-    <!-- Collapsible Table of Contents -->
-    {tocHeadings.length > 1 && (
-      <details class="mb-6 rounded-xl bg-white dark:bg-[#0d1117] border border-slate-200/90 dark:border-slate-800/90 overflow-hidden group">
-        <summary class="px-4 py-3 flex items-center justify-between text-xs font-mono text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer list-none">
-          <span>Table of Contents ({tocHeadings.length})</span>
-          <span class="text-slate-400 group-open:hidden">Show</span>
-          <span class="text-slate-400 hidden group-open:inline">Hide</span>
-        </summary>
-        <nav class="border-t border-slate-200/80 dark:border-slate-800/80 px-4 py-3">
-          <ul class="space-y-1.5">
-            {tocHeadings.map((h) => (
-              <li class={h.depth === 3 ? 'pl-4' : ''}>
-                <a
-                  href={`#${h.slug}`}
-                  class="text-xs font-mono text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors block py-0.5"
-                >
-                  {h.text}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </details>
-    )}
-
-    <!-- Pre-rendered Markdown Body -->
-    <article
-      id="article-body"
-      class="rounded-2xl bg-white dark:bg-[#0d1117] border border-slate-200/90 dark:border-slate-800/90 p-5 sm:p-9 shadow-sm prose-article"
+    <!-- Wide Reader Grid -->
+    <div
+      id="reader-grid"
+      class:list={[
+        hasToc
+          ? 'grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_240px] gap-8 items-start'
+          : 'max-w-5xl mx-auto',
+      ]}
     >
-      <Content />
-    </article>
-
-    <!-- Prev / Next Navigation -->
-    <nav aria-label="Adjacent writeups" class="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
-      {prevEntry ? (
-        <a
-          href={`/writeups/${prevEntry.id}`}
-          class="group p-4 rounded-xl bg-white dark:bg-[#0d1117] border border-slate-200/90 dark:border-slate-800/90 hover:border-emerald-500/40 transition-colors"
-        >
-          <div class="text-[11px] font-mono text-slate-500">← Previous</div>
-          <div class="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors mt-1 truncate">
-            {prevEntry.data.title}
+      <!-- Main Reading Column -->
+      <div class="min-w-0">
+        <!-- Article Header -->
+        <header class="pb-6 mb-6 border-b border-slate-200/80 dark:border-slate-800/80 space-y-3">
+          <div class="flex flex-wrap items-center gap-3 text-xs font-mono text-slate-500 dark:text-slate-400">
+            <span class="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-md border border-emerald-500/20">
+              {entry.data.platform}
+            </span>
+            <span>{formattedDate}</span>
+            <span>·</span>
+            <span>{entry.data.readTime}</span>
           </div>
-        </a>
-      ) : (
-        <div></div>
-      )}
 
-      {nextEntry && (
-        <a
-          href={`/writeups/${nextEntry.id}`}
-          class="group p-4 rounded-xl bg-white dark:bg-[#0d1117] border border-slate-200/90 dark:border-slate-800/90 hover:border-emerald-500/40 transition-colors text-left sm:text-right"
-        >
-          <div class="text-[11px] font-mono text-slate-500">Next →</div>
-          <div class="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors mt-1 truncate">
-            {nextEntry.data.title}
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
+            {entry.data.title}
+          </h1>
+
+          {entry.data.summary && (
+            <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+              {entry.data.summary}
+            </p>
+          )}
+
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            {entry.data.tags.map((tag) => (
+              <span class="text-xs font-mono px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800/70 text-slate-600 dark:text-slate-400 border border-slate-200/80 dark:border-slate-700/60">
+                #{tag}
+              </span>
+            ))}
           </div>
-        </a>
+        </header>
+
+        <!-- Collapsible Table of Contents (shown < xl, or when desktop TOC is hidden) -->
+        {hasToc && (
+          <details
+            id="inline-toc"
+            class="xl:hidden mb-6 rounded-xl bg-white dark:bg-[#0d1117] border border-slate-200/90 dark:border-slate-800/90 overflow-hidden group"
+          >
+            <summary class="px-4 py-3 flex items-center justify-between text-xs font-mono text-slate-600 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer list-none">
+              <span>Table of Contents ({tocHeadings.length})</span>
+              <span class="text-slate-400 group-open:hidden">Show</span>
+              <span class="text-slate-400 hidden group-open:inline">Hide</span>
+            </summary>
+            <nav class="border-t border-slate-200/80 dark:border-slate-800/80 px-4 py-3 max-h-72 overflow-y-auto thin-scrollbar">
+              <ul class="space-y-1.5">
+                {tocHeadings.map((h) => (
+                  <li class={h.depth === 3 ? 'pl-4' : ''}>
+                    <a
+                      href={`#${h.slug}`}
+                      class="text-xs font-mono text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors block py-0.5 break-words"
+                    >
+                      {h.text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </details>
+        )}
+
+        <!-- Pre-rendered Markdown Body -->
+        <article
+          id="article-body"
+          class="rounded-2xl bg-white dark:bg-[#0d1117] border border-slate-200/90 dark:border-slate-800/90 p-5 sm:p-8 lg:p-10 shadow-sm prose-article"
+        >
+          <Content />
+        </article>
+
+        <!-- Compact Author Footer Card (relocated profile info) -->
+        <section
+          aria-label="Author profile"
+          class="mt-8 p-4 sm:p-5 rounded-xl bg-white/90 dark:bg-[#0d1117] border border-slate-200/90 dark:border-slate-800/90 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+        >
+          <div class="flex items-start sm:items-center gap-3.5 min-w-0">
+            <a href="/" class="shrink-0">
+              <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500/20 via-teal-500/10 to-cyan-500/20 dark:from-emerald-500/15 dark:via-[#0f1722] dark:to-cyan-500/15 border border-slate-300/80 dark:border-slate-800 flex flex-col items-center justify-center">
+                <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="4 17 10 11 4 5"></polyline>
+                  <line x1="12" y1="19" x2="20" y2="19"></line>
+                </svg>
+                <span class="font-mono text-[8px] tracking-widest uppercase text-slate-600 dark:text-slate-400">DFIR</span>
+              </div>
+            </a>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <a href="/" class="font-semibold text-sm text-slate-900 dark:text-white hover:text-emerald-500 transition-colors">
+                  {PROFILE.name}
+                </a>
+                <span class="text-xs font-mono text-emerald-600 dark:text-emerald-400">@{PROFILE.handle}</span>
+                <span class="text-xs font-mono text-slate-500 hidden sm:inline">· {PROFILE.classCode}</span>
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-relaxed line-clamp-2">
+                {PROFILE.role}. {PROFILE.about}
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <a
+              href={PROFILE.github}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="GitHub profile"
+              class="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#090c10] hover:border-emerald-500/50 hover:text-emerald-600 dark:hover:text-emerald-400 text-slate-600 dark:text-slate-400 flex items-center justify-center transition-colors"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 0.297C5.37 0.297 0 5.67 0 12.297c0 5.302 3.438 9.8 8.205 11.387.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.387-1.333-1.756-1.333-1.756-1.09-.745.083-.729.083-.729 1.205.085 1.84 1.237 1.84 1.237 1.07 1.835 2.809 1.305 3.495.998.108-.776.418-1.305.762-1.605-2.665-.305-5.467-1.334-5.467-5.931 0-1.31.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222 0 1.606-.015 2.898-.015 3.293 0 .322.216.694.825.576C20.565 22.092 24 17.592 24 12.297 24 5.67 18.627.297 12 .297z" />
+              </svg>
+            </a>
+            <a
+              href={`mailto:${PROFILE.email}`}
+              aria-label="Send email"
+              class="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#090c10] hover:border-emerald-500/50 hover:text-emerald-600 dark:hover:text-emerald-400 text-slate-600 dark:text-slate-400 flex items-center justify-center transition-colors"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+              </svg>
+            </a>
+            <a
+              href="/rss.xml"
+              aria-label="RSS Feed"
+              class="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#090c10] hover:border-emerald-500/50 hover:text-emerald-600 dark:hover:text-emerald-400 text-slate-600 dark:text-slate-400 flex items-center justify-center transition-colors"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 11a9 9 0 0 1 9 9"></path>
+                <path d="M4 4a16 16 0 0 1 16 16"></path>
+                <circle cx="5" cy="19" r="1"></circle>
+              </svg>
+            </a>
+          </div>
+        </section>
+
+        <!-- Prev / Next Navigation -->
+        <nav aria-label="Adjacent writeups" class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {prevEntry ? (
+            <a
+              href={`/writeups/${prevEntry.id}`}
+              class="group p-4 rounded-xl bg-white dark:bg-[#0d1117] border border-slate-200/90 dark:border-slate-800/90 hover:border-emerald-500/40 transition-colors"
+            >
+              <div class="text-[11px] font-mono text-slate-500">← Previous</div>
+              <div class="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors mt-1 truncate">
+                {prevEntry.data.title}
+              </div>
+            </a>
+          ) : (
+            <div></div>
+          )}
+
+          {nextEntry && (
+            <a
+              href={`/writeups/${nextEntry.id}`}
+              class="group p-4 rounded-xl bg-white dark:bg-[#0d1117] border border-slate-200/90 dark:border-slate-800/90 hover:border-emerald-500/40 transition-colors text-left sm:text-right"
+            >
+              <div class="text-[11px] font-mono text-slate-500">Next →</div>
+              <div class="text-sm font-semibold text-slate-900 dark:text-slate-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors mt-1 truncate">
+                {nextEntry.data.title}
+              </div>
+            </a>
+          )}
+        </nav>
+      </div>
+
+      <!-- Compact Sticky Table of Contents Rail (xl+) -->
+      {hasToc && (
+        <aside
+          id="desktop-toc-rail"
+          aria-label="Table of contents"
+          class="hidden xl:block sticky top-20 self-start max-h-[calc(100vh-6.5rem)] overflow-y-auto thin-scrollbar"
+        >
+          <div class="rounded-xl bg-white/80 dark:bg-[#0d1117]/85 border border-slate-200/80 dark:border-slate-800/80 p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-mono uppercase tracking-wider text-slate-500">
+                On this page
+              </span>
+              <span class="text-[10px] font-mono text-slate-400">{tocHeadings.length}</span>
+            </div>
+
+            <nav>
+              <ul class="space-y-1 border-l border-slate-200 dark:border-slate-800">
+                {tocHeadings.map((h) => (
+                  <li>
+                    <a
+                      href={`#${h.slug}`}
+                      data-toc-link={h.slug}
+                      class:list={[
+                        'block py-1 pr-2 text-xs leading-snug border-l-2 -ml-px border-transparent text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors break-words',
+                        h.depth === 3 ? 'pl-5' : 'pl-3 font-medium',
+                      ]}
+                    >
+                      {h.text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            <div class="pt-2 border-t border-slate-200/80 dark:border-slate-800/80">
+              <a
+                href="#"
+                class="inline-flex items-center gap-1.5 text-[11px] font-mono text-slate-500 hover:text-emerald-500 transition-colors"
+              >
+                <span>↑ Back to top</span>
+              </a>
+            </div>
+          </div>
+        </aside>
       )}
-    </nav>
+    </div>
   </div>
 
   <!-- Image Lightbox Modal -->
@@ -205,6 +358,11 @@ const formattedDate = entry.data.date.toISOString().slice(0, 10);
       // 2. Click-to-zoom Image Lightbox
       const lightbox = document.getElementById('img-lightbox');
       const lightboxImg = document.getElementById('img-lightbox-target');
+      const closeLightbox = () => {
+        if (!lightbox) return;
+        lightbox.classList.add('hidden');
+        lightbox.classList.remove('flex');
+      };
       if (lightbox && lightboxImg) {
         article.querySelectorAll('img').forEach((img) => {
           img.onclick = () => {
@@ -214,10 +372,7 @@ const formattedDate = entry.data.date.toISOString().slice(0, 10);
             lightbox.classList.add('flex');
           };
         });
-        lightbox.onclick = () => {
-          lightbox.classList.add('hidden');
-          lightbox.classList.remove('flex');
-        };
+        lightbox.onclick = closeLightbox;
       }
 
       // 3. Copy page link
@@ -232,18 +387,92 @@ const formattedDate = entry.data.date.toISOString().slice(0, 10);
         };
       }
 
-      // 4. Reading progress bar
-      const bar = document.getElementById('reading-progress');
-      const updateProgress = () => {
-        if (!bar) return;
-        const top = window.scrollY;
-        const total = document.documentElement.scrollHeight - window.innerHeight;
-        bar.style.width = total > 0 ? `${Math.min(100, (top / total) * 100)}%` : '0%';
+      // 4. Desktop Wide-mode toggle (hide/show right TOC rail)
+      const wideBtn = document.getElementById('toggle-wide-mode');
+      const wideLabel = document.getElementById('toggle-wide-label');
+      const readerGrid = document.getElementById('reader-grid');
+      const tocRail = document.getElementById('desktop-toc-rail');
+      const inlineToc = document.getElementById('inline-toc');
+
+      const applyWideMode = (isWide) => {
+        if (!readerGrid || !tocRail) return;
+        if (isWide) {
+          readerGrid.classList.remove('xl:grid-cols-[minmax(0,1fr)_240px]');
+          tocRail.classList.remove('xl:block');
+          inlineToc?.classList.remove('xl:hidden');
+          if (wideLabel) wideLabel.textContent = 'Show TOC';
+          wideBtn?.setAttribute('aria-pressed', 'true');
+        } else {
+          readerGrid.classList.add('xl:grid-cols-[minmax(0,1fr)_240px]');
+          tocRail.classList.add('xl:block');
+          inlineToc?.classList.add('xl:hidden');
+          if (wideLabel) wideLabel.textContent = 'Expand width';
+          wideBtn?.setAttribute('aria-pressed', 'false');
+        }
       };
+
+      if (wideBtn) {
+        let isWide = false;
+        try {
+          isWide = localStorage.getItem('krinoa-reader-wide') === 'true';
+        } catch (e) {}
+        applyWideMode(isWide);
+
+        wideBtn.onclick = () => {
+          isWide = !isWide;
+          try {
+            localStorage.setItem('krinoa-reader-wide', String(isWide));
+          } catch (e) {}
+          applyWideMode(isWide);
+        };
+      }
+
+      // 5. Reading progress bar + active TOC highlight
+      const bar = document.getElementById('reading-progress');
+      const tocLinks = Array.from(document.querySelectorAll('[data-toc-link]'));
+      const headingEls = tocLinks
+        .map((link) => document.getElementById(link.getAttribute('data-toc-link') || ''))
+        .filter(Boolean);
+
+      const updateScrollUI = () => {
+        const top = window.scrollY;
+        if (bar) {
+          const total = document.documentElement.scrollHeight - window.innerHeight;
+          bar.style.width = total > 0 ? `${Math.min(100, (top / total) * 100)}%` : '0%';
+        }
+
+        if (headingEls.length) {
+          let activeId = headingEls[0].id;
+          for (const h of headingEls) {
+            if (h.getBoundingClientRect().top <= 120) {
+              activeId = h.id;
+            } else {
+              break;
+            }
+          }
+          tocLinks.forEach((link) => {
+            const isActive = link.getAttribute('data-toc-link') === activeId;
+            link.classList.toggle('border-emerald-500', isActive);
+            link.classList.toggle('text-emerald-600', isActive);
+            link.classList.toggle('dark:text-emerald-400', isActive);
+            link.classList.toggle('border-transparent', !isActive);
+            link.classList.toggle('text-slate-500', !isActive);
+            link.classList.toggle('dark:text-slate-400', !isActive);
+          });
+        }
+      };
+
       window.__krinoaScrollHandler && window.removeEventListener('scroll', window.__krinoaScrollHandler);
-      window.__krinoaScrollHandler = updateProgress;
-      window.addEventListener('scroll', updateProgress, { passive: true });
-      updateProgress();
+      window.__krinoaScrollHandler = updateScrollUI;
+      window.addEventListener('scroll', updateScrollUI, { passive: true });
+      updateScrollUI();
+
+      // Close lightbox on Escape
+      window.__krinoaLightboxEsc && window.removeEventListener('keydown', window.__krinoaLightboxEsc);
+      window.__krinoaLightboxEsc = (e) => {
+        if (e.key === 'Escape') closeLightbox();
+      };
+      window.addEventListener('keydown', window.__krinoaLightboxEsc);
     }
 
     document.addEventListener('astro:page-load', initArticleEnhancements);

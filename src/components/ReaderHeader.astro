@@ -1,0 +1,129 @@
+---
+import { PROFILE } from '../data/site';
+
+const pathname = Astro.url.pathname;
+
+const navItems = [
+  { href: '/', label: 'Overview', active: pathname === '/' },
+  { href: '/writeups', label: 'Writeups', active: pathname.startsWith('/writeups') },
+  { href: '/projects', label: 'Projects & Tools', active: pathname.startsWith('/projects') },
+];
+---
+
+<header class="sticky top-0 z-40 backdrop-blur-md bg-slate-50/90 dark:bg-[#090c10]/88 border-b border-slate-200/80 dark:border-slate-800/80">
+  <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
+    <!-- Compact Brand / Identity -->
+    <a href="/" class="flex items-center gap-2.5 group min-w-0">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500/20 via-teal-500/10 to-cyan-500/20 dark:from-emerald-500/15 dark:via-[#0f1722] dark:to-cyan-500/15 border border-slate-300/80 dark:border-slate-800 flex items-center justify-center shrink-0">
+        <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="4 17 10 11 4 5"></polyline>
+          <line x1="12" y1="19" x2="20" y2="19"></line>
+        </svg>
+      </div>
+
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="font-bold tracking-tight text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+          {PROFILE.handle}<span class="text-emerald-500 font-mono">.</span>
+        </span>
+        <span class="hidden sm:inline text-slate-300 dark:text-slate-700">/</span>
+        <span class="hidden sm:inline text-xs text-slate-600 dark:text-slate-400 truncate">
+          {PROFILE.name}
+        </span>
+        <span class="hidden lg:inline-flex items-center gap-1.5 ml-1 px-2 py-0.5 rounded-full text-[11px] font-mono bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span>{PROFILE.status}</span>
+        </span>
+      </div>
+    </a>
+
+    <!-- Inline Route Navigation (md+) -->
+    <nav class="hidden md:flex items-center gap-1" aria-label="Main navigation">
+      {navItems.map((item) => (
+        <a
+          href={item.href}
+          class:list={[
+            'px-3 py-1.5 rounded-lg text-xs font-mono transition-colors',
+            item.active
+              ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 font-medium'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 border border-transparent',
+          ]}
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
+
+    <!-- Utility Controls -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <a
+        href={PROFILE.github}
+        target="_blank"
+        rel="noreferrer"
+        aria-label="GitHub profile"
+        class="hidden sm:inline-flex p-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-slate-200/60 dark:hover:bg-slate-800/70 transition-colors"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 0.297C5.37 0.297 0 5.67 0 12.297c0 5.302 3.438 9.8 8.205 11.387.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.387-1.333-1.756-1.333-1.756-1.09-.745.083-.729.083-.729 1.205.085 1.84 1.237 1.84 1.237 1.07 1.835 2.809 1.305 3.495.998.108-.776.418-1.305.762-1.605-2.665-.305-5.467-1.334-5.467-5.931 0-1.31.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222 0 1.606-.015 2.898-.015 3.293 0 .322.216.694.825.576C20.565 22.092 24 17.592 24 12.297 24 5.67 18.627.297 12 .297z" />
+        </svg>
+      </a>
+
+      <button
+        type="button"
+        data-open-cmd
+        aria-label="Open command palette"
+        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-mono text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-slate-200/60 dark:hover:bg-slate-800/70 border border-slate-200/80 dark:border-slate-800 transition-colors cursor-pointer"
+      >
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3"></path>
+        </svg>
+        <kbd class="hidden sm:inline text-[10px] text-slate-500 dark:text-slate-400">⌘K</kbd>
+      </button>
+
+      <button
+        type="button"
+        data-toggle-theme
+        aria-label="Toggle color theme"
+        class="p-2 rounded-lg text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-slate-200/60 dark:hover:bg-slate-800/70 transition-colors cursor-pointer"
+      >
+        <svg class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <svg class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        id="mobile-menu-toggle"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        class="md:hidden p-2 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800/70 transition-colors cursor-pointer"
+      >
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="4" y1="6" x2="20" y2="6"></line>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <line x1="4" y1="18" x2="20" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile dropdown nav -->
+  <nav id="mobile-nav-drawer" class="hidden md:hidden border-t border-slate-200/80 dark:border-slate-800/80 bg-slate-50 dark:bg-[#0d1117] px-4 py-3 flex-col gap-1">
+    {navItems.map((item) => (
+      <a
+        href={item.href}
+        class:list={[
+          'px-3 py-2 rounded-lg text-sm font-mono transition-colors block',
+          item.active
+            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-medium'
+            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200',
+        ]}
+      >
+        {item.label}
+      </a>
+    ))}
+  </nav>
+</header>

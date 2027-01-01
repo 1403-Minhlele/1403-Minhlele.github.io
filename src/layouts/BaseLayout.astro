@@ -2,6 +2,7 @@
 import { ClientRouter } from 'astro:transitions';
 import { getCollection } from 'astro:content';
 import Sidebar from '../components/Sidebar.astro';
+import ReaderHeader from '../components/ReaderHeader.astro';
 import CommandPalette from '../components/CommandPalette.astro';
 import { PROFILE } from '../data/site';
 import '../styles/global.css';
@@ -9,11 +10,13 @@ import '../styles/global.css';
 interface Props {
   title?: string;
   description?: string;
+  readerMode?: boolean;
 }
 
 const {
   title = 'Krinoa · Security Portfolio',
   description = 'Krinoa (Lê Vũ Khánh Minh) — Information Security student at UIT (VNU-HCM). Digital Forensics, Network Forensics, CTF writeups, and security tooling.',
+  readerMode = false,
 } = Astro.props;
 
 const allWriteups = (await getCollection('writeups', ({ data }) => !data.draft)).sort(
@@ -64,22 +67,41 @@ const writeupSummaries = allWriteups.map((w) => ({
     <div class="pointer-events-none fixed inset-0 bg-subtle-grid opacity-70"></div>
     <div class="pointer-events-none fixed -top-40 right-[-10%] w-[520px] h-[520px] rounded-full bg-emerald-500/[0.06] dark:bg-emerald-500/[0.07] blur-3xl"></div>
 
-    <div class="relative z-10 max-w-6xl mx-auto px-5 sm:px-8 lg:px-10 py-6 lg:py-14">
-      <div class="grid grid-cols-1 lg:grid-cols-[270px_minmax(0,1fr)] gap-10 lg:gap-16 items-start">
-        <Sidebar writeupCount={allWriteups.length} />
+    {readerMode ? (
+      <div class="relative z-10 min-h-screen flex flex-col">
+        <ReaderHeader />
 
-        <main class="min-w-0 flex flex-col min-h-[calc(100vh-7rem)]">
-          <div class="flex-1">
-            <slot />
-          </div>
+        <div class="flex-1 w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8 flex flex-col">
+          <main class="min-w-0 flex-1 flex flex-col">
+            <div class="flex-1">
+              <slot />
+            </div>
 
-          <footer class="mt-16 pt-8 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs font-mono text-slate-500">
-            <span>© {new Date().getFullYear()} {PROFILE.name} ({PROFILE.handle})</span>
-            <span>Built with Astro · Tailwind · GitHub Pages</span>
-          </footer>
-        </main>
+            <footer class="mt-14 pt-6 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs font-mono text-slate-500">
+              <span>© {new Date().getFullYear()} {PROFILE.name} ({PROFILE.handle})</span>
+              <span>Built with Astro · Tailwind · GitHub Pages</span>
+            </footer>
+          </main>
+        </div>
       </div>
-    </div>
+    ) : (
+      <div class="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-6 lg:py-10">
+        <div class="grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)] gap-8 lg:gap-12 items-start">
+          <Sidebar writeupCount={allWriteups.length} />
+
+          <main class="min-w-0 flex flex-col min-h-[calc(100vh-5rem)]">
+            <div class="flex-1">
+              <slot />
+            </div>
+
+            <footer class="mt-14 pt-6 border-t border-slate-200/80 dark:border-slate-800/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs font-mono text-slate-500">
+              <span>© {new Date().getFullYear()} {PROFILE.name} ({PROFILE.handle})</span>
+              <span>Built with Astro · Tailwind · GitHub Pages</span>
+            </footer>
+          </main>
+        </div>
+      </div>
+    )}
 
     <CommandPalette writeups={writeupSummaries} />
 
