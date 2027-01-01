@@ -1,0 +1,278 @@
+---
+import { PROFILE, PROJECTS } from '../data/site';
+
+interface Props {
+  writeupCount: number;
+}
+
+const { writeupCount } = Astro.props;
+const pathname = Astro.url.pathname;
+
+const navItems = [
+  { href: '/', label: 'Overview', active: pathname === '/' },
+  { href: '/writeups', label: 'Writeups', active: pathname.startsWith('/writeups') },
+  { href: '/projects', label: 'Projects & Tools', active: pathname.startsWith('/projects') },
+];
+---
+
+<!-- Mobile sticky top bar (< lg) -->
+<header class="lg:hidden sticky top-0 z-40 -mx-5 sm:-mx-8 -mt-6 mb-4 backdrop-blur-md bg-slate-50/90 dark:bg-[#090c10]/90 border-b border-slate-200/80 dark:border-slate-800/80">
+  <div class="px-4 h-14 flex items-center justify-between">
+    <a href="/" class="flex items-center gap-2 font-mono font-bold text-slate-900 dark:text-white">
+      <svg class="w-4 h-4 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="4 17 10 11 4 5"></polyline>
+        <line x1="12" y1="19" x2="20" y2="19"></line>
+      </svg>
+      <span>{PROFILE.handle}</span>
+      <span class="text-emerald-500 animate-pulse">_</span>
+    </a>
+
+    <div class="flex items-center gap-1.5">
+      <button
+        type="button"
+        data-open-cmd
+        aria-label="Open command palette"
+        class="p-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800/70 transition-colors cursor-pointer"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3"></path>
+        </svg>
+      </button>
+      <button
+        type="button"
+        data-toggle-theme
+        aria-label="Toggle color theme"
+        class="p-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800/70 transition-colors cursor-pointer"
+      >
+        <svg class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <svg class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+        </svg>
+      </button>
+      <button
+        type="button"
+        id="mobile-menu-toggle"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        class="p-2 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800/70 transition-colors cursor-pointer"
+      >
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="4" y1="6" x2="20" y2="6"></line>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <line x1="4" y1="18" x2="20" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <nav id="mobile-nav-drawer" class="hidden border-t border-slate-200/80 dark:border-slate-800/80 bg-slate-50 dark:bg-[#0d1117] px-4 py-3 flex-col gap-1">
+    {navItems.map((item) => (
+      <a
+        href={item.href}
+        class:list={[
+          'px-3 py-2 rounded-lg text-sm font-mono transition-colors block',
+          item.active
+            ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-medium'
+            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200',
+        ]}
+      >
+        {item.label}
+      </a>
+    ))}
+  </nav>
+</header>
+
+<!-- Desktop sticky sidebar + Mobile profile block -->
+<aside class="lg:sticky lg:top-12 lg:self-start w-full">
+  <div class="space-y-6">
+    <!-- Identity -->
+    <div class="space-y-4">
+      <div class="flex items-center justify-between lg:block">
+        <a href="/" class="inline-block">
+          <div class="relative w-20 h-20 select-none group">
+            <span class="pointer-events-none absolute -top-2 -left-2 w-2.5 h-2.5 border-t border-l border-slate-400/50 dark:border-slate-600/70 transition-colors group-hover:border-emerald-400"></span>
+            <span class="pointer-events-none absolute -top-2 -right-2 w-2.5 h-2.5 border-t border-r border-slate-400/50 dark:border-slate-600/70 transition-colors group-hover:border-emerald-400"></span>
+            <span class="pointer-events-none absolute -bottom-2 -left-2 w-2.5 h-2.5 border-b border-l border-slate-400/50 dark:border-slate-600/70 transition-colors group-hover:border-emerald-400"></span>
+            <span class="pointer-events-none absolute -bottom-2 -right-2 w-2.5 h-2.5 border-b border-r border-slate-400/50 dark:border-slate-600/70 transition-colors group-hover:border-emerald-400"></span>
+
+            <div class="w-full h-full rounded-xl bg-gradient-to-br from-emerald-500/20 via-teal-500/10 to-cyan-500/20 dark:from-emerald-500/15 dark:via-[#0f1722] dark:to-cyan-500/15 border border-slate-300/80 dark:border-slate-800 flex flex-col items-center justify-center relative overflow-hidden shadow-sm">
+              <div class="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(16,185,129,0.22),transparent_60%)]"></div>
+              <svg class="w-7 h-7 text-emerald-600 dark:text-emerald-400 relative z-10 transition-transform duration-300 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="4 17 10 11 4 5"></polyline>
+                <line x1="12" y1="19" x2="20" y2="19"></line>
+              </svg>
+              <span class="font-mono text-[10px] tracking-widest uppercase text-slate-600 dark:text-slate-400 mt-1 relative z-10">
+                DFIR
+              </span>
+            </div>
+          </div>
+        </a>
+
+        <div class="inline-flex lg:mt-4 items-center gap-2 px-2.5 py-1 rounded-full text-xs font-mono bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+          <span class="relative flex h-2 w-2">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+          </span>
+          <span>{PROFILE.status}</span>
+        </div>
+      </div>
+
+      <div>
+        <a href="/" class="inline-block group">
+          <h1 class="text-3xl font-bold tracking-tight text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+            {PROFILE.handle}<span class="text-emerald-500 font-mono">.</span>
+          </h1>
+        </a>
+        <p class="text-base font-medium text-slate-800 dark:text-slate-200 mt-1">
+          {PROFILE.name}
+        </p>
+        <p class="text-sm text-slate-600 dark:text-slate-400 mt-0.5">
+          {PROFILE.role}
+        </p>
+        <p class="text-xs font-mono text-slate-500 mt-1 flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-emerald-500/80 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
+          </svg>
+          <span>{PROFILE.classCode}</span>
+        </p>
+      </div>
+
+      <!-- Social icon row -->
+      <div class="flex items-center gap-2">
+        <a
+          href={PROFILE.github}
+          target="_blank"
+          rel="noreferrer"
+          aria-label="GitHub profile"
+          class="w-9 h-9 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0d1117] hover:border-emerald-500/50 hover:text-emerald-600 dark:hover:text-emerald-400 text-slate-600 dark:text-slate-400 flex items-center justify-center transition-all hover:-translate-y-0.5"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 0.297C5.37 0.297 0 5.67 0 12.297c0 5.302 3.438 9.8 8.205 11.387.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.387-1.333-1.756-1.333-1.756-1.09-.745.083-.729.083-.729 1.205.085 1.84 1.237 1.84 1.237 1.07 1.835 2.809 1.305 3.495.998.108-.776.418-1.305.762-1.605-2.665-.305-5.467-1.334-5.467-5.931 0-1.31.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222 0 1.606-.015 2.898-.015 3.293 0 .322.216.694.825.576C20.565 22.092 24 17.592 24 12.297 24 5.67 18.627.297 12 .297z" />
+          </svg>
+        </a>
+        <a
+          href={`mailto:${PROFILE.email}`}
+          aria-label="Send email"
+          class="w-9 h-9 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0d1117] hover:border-emerald-500/50 hover:text-emerald-600 dark:hover:text-emerald-400 text-slate-600 dark:text-slate-400 flex items-center justify-center transition-all hover:-translate-y-0.5"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+          </svg>
+        </a>
+        <a
+          href="/rss.xml"
+          aria-label="RSS Feed"
+          class="w-9 h-9 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0d1117] hover:border-emerald-500/50 hover:text-emerald-600 dark:hover:text-emerald-400 text-slate-600 dark:text-slate-400 flex items-center justify-center transition-all hover:-translate-y-0.5"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 11a9 9 0 0 1 9 9"></path>
+            <path d="M4 4a16 16 0 0 1 16 16"></path>
+            <circle cx="5" cy="19" r="1"></circle>
+          </svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- About -->
+    <div class="space-y-2 pt-2 border-t border-slate-200/80 dark:border-slate-800/80">
+      <h2 class="text-xs font-mono uppercase tracking-wider text-slate-500">
+        About
+      </h2>
+      <p class="text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+        {PROFILE.about}
+      </p>
+    </div>
+
+    <!-- Compact Stats Strip -->
+    <div class="grid grid-cols-3 gap-2 py-3 px-3 rounded-xl bg-white/80 dark:bg-[#0d1117] border border-slate-200/80 dark:border-slate-800/80 text-center">
+      <a href="/writeups" class="group">
+        <div class="font-mono text-base font-bold text-slate-900 dark:text-white group-hover:text-emerald-500 transition-colors">
+          {writeupCount}
+        </div>
+        <div class="text-[11px] font-mono text-slate-500">Writeups</div>
+      </a>
+      <a href="/projects" class="group border-x border-slate-200/80 dark:border-slate-800/80">
+        <div class="font-mono text-base font-bold text-slate-900 dark:text-white group-hover:text-emerald-500 transition-colors">
+          {PROJECTS.length}
+        </div>
+        <div class="text-[11px] font-mono text-slate-500">Projects</div>
+      </a>
+      <div>
+        <div class="font-mono text-base font-bold text-emerald-600 dark:text-emerald-400">
+          DFIR
+        </div>
+        <div class="text-[11px] font-mono text-slate-500">Focus</div>
+      </div>
+    </div>
+
+    <!-- Route Navigation (desktop) -->
+    <nav class="hidden lg:flex flex-col gap-1 pt-1" aria-label="Main navigation">
+      {navItems.map((item) => (
+        <a
+          href={item.href}
+          class:list={[
+            'px-3 py-2 rounded-lg text-sm font-mono transition-all flex items-center justify-between',
+            item.active
+              ? 'bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400 font-medium'
+              : 'border border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/40 dark:hover:bg-slate-800/40',
+          ]}
+        >
+          <span>{item.label}</span>
+          <svg
+            class:list={[
+              'w-3.5 h-3.5 transition-all duration-200',
+              item.active ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-1',
+            ]}
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M5 12h14M12 5l7 7-7 7"></path>
+          </svg>
+        </a>
+      ))}
+    </nav>
+
+    <!-- Bottom Utility Controls -->
+    <div class="hidden lg:flex items-center gap-4 pt-4 border-t border-slate-200/80 dark:border-slate-800/80 text-xs font-mono text-slate-500 dark:text-slate-400">
+      <button
+        type="button"
+        data-toggle-theme
+        class="inline-flex items-center gap-1.5 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer"
+      >
+        <svg class="w-3.5 h-3.5 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+        </svg>
+        <svg class="w-3.5 h-3.5 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <span class="hidden dark:inline">Dark theme</span>
+        <span class="inline dark:hidden">Light theme</span>
+      </button>
+
+      <button
+        type="button"
+        data-open-cmd
+        class="inline-flex items-center gap-1.5 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer"
+      >
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3"></path>
+        </svg>
+        <span>Commands</span>
+        <kbd class="ml-0.5 px-1.5 py-0.5 text-[10px] rounded bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-300/60 dark:border-slate-700">
+          ⌘K
+        </kbd>
+      </button>
+    </div>
+  </div>
+</aside>

@@ -1,0 +1,141 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PROJECTS, TOOLKIT } from '../data/site';
+
+const categories = ['All', ...new Set(PROJECTS.map((p) => p.tag))];
+---
+
+<BaseLayout title="Projects & Tools · Krinoa">
+  <div class="space-y-12 animate-fade-up">
+    <!-- Header -->
+    <header class="space-y-2 pb-5 border-b border-slate-200/80 dark:border-slate-800/80">
+      <div class="inline-flex items-center gap-2 text-xs font-mono text-emerald-600 dark:text-emerald-400">
+        <span>/projects</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+        Projects &amp; Tools
+      </h1>
+      <p class="text-sm text-slate-600 dark:text-slate-400 max-w-2xl leading-relaxed">
+        Open-source forensics utilities, CTF archives, and network software built during my studies and research.
+      </p>
+    </header>
+
+    <!-- Category filter pills -->
+    <div class="flex flex-wrap gap-1.5" id="project-filters">
+      {categories.map((cat, idx) => (
+        <button
+          type="button"
+          data-project-filter={cat}
+          class:list={[
+            'px-3 py-1.5 rounded-lg text-xs font-mono transition-all cursor-pointer border',
+            idx === 0
+              ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-700 dark:text-emerald-300'
+              : 'bg-white dark:bg-[#0d1117] border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200',
+          ]}
+        >
+          {cat}
+        </button>
+      ))}
+    </div>
+
+    <!-- Project cards -->
+    <div class="grid grid-cols-1 gap-4" id="project-grid">
+      {PROJECTS.map((project) => (
+        <a
+          href={project.url}
+          target="_blank"
+          rel="noreferrer"
+          data-project-card
+          data-tag={project.tag}
+          class="group block p-5 sm:p-6 rounded-xl bg-white dark:bg-[#0d1117] border border-slate-200/90 dark:border-slate-800/90 hover:border-emerald-500/45 dark:hover:border-emerald-500/40 shadow-sm hover:shadow-md hover:shadow-emerald-500/5 hover:-translate-y-0.5 transition-all"
+        >
+          <div class="flex items-start justify-between gap-4">
+            <div class="space-y-2.5 min-w-0">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                  {project.name}
+                </h2>
+                <span class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+                  {project.tag}
+                </span>
+              </div>
+
+              <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                {project.description}
+              </p>
+
+              <ul class="space-y-1.5 pt-1">
+                {project.highlights.map((item) => (
+                  <li class="text-xs text-slate-600 dark:text-slate-400 flex items-start gap-2">
+                    <span class="text-emerald-500 font-mono">✓</span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div class="flex flex-wrap gap-1.5 pt-2">
+                {project.stack.map((tech) => (
+                  <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 border border-slate-200/70 dark:border-slate-700/60">
+                    {tech}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <svg class="w-4 h-4 shrink-0 text-slate-400 group-hover:text-emerald-500 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 mt-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M7 7h10v10M7 17 17 7"></path>
+            </svg>
+          </div>
+        </a>
+      ))}
+    </div>
+
+    <!-- Daily DFIR & Dev Toolkit -->
+    <section class="pt-2 space-y-4">
+      <h2 class="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+        Daily DFIR &amp; Dev Toolkit
+      </h2>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        {TOOLKIT.map((group) => (
+          <div class="p-4 rounded-xl bg-white dark:bg-[#0d1117] border border-slate-200/90 dark:border-slate-800/90 space-y-2.5">
+            <h3 class="text-xs font-mono uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+              {group.group}
+            </h3>
+            <ul class="space-y-1.5">
+              {group.items.map((tool) => (
+                <li class="text-xs font-mono text-slate-600 dark:text-slate-400">
+                  · {tool}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+
+  <script is:inline>
+    function initProjectFilters() {
+      const buttons = document.querySelectorAll('[data-project-filter]');
+      const cards = document.querySelectorAll('[data-project-card]');
+      if (!buttons.length) return;
+
+      buttons.forEach((btn) => {
+        btn.onclick = () => {
+          const selected = btn.getAttribute('data-project-filter');
+          buttons.forEach((b) => {
+            const active = b === btn;
+            b.className = active
+              ? 'px-3 py-1.5 rounded-lg text-xs font-mono transition-all cursor-pointer border bg-emerald-500/15 border-emerald-500/35 text-emerald-700 dark:text-emerald-300'
+              : 'px-3 py-1.5 rounded-lg text-xs font-mono transition-all cursor-pointer border bg-white dark:bg-[#0d1117] border-slate-200/80 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200';
+          });
+          cards.forEach((card) => {
+            const tag = card.getAttribute('data-tag');
+            card.style.display = selected === 'All' || tag === selected ? 'block' : 'none';
+          });
+        };
+      });
+    }
+    document.addEventListener('astro:page-load', initProjectFilters);
+  </script>
+</BaseLayout>

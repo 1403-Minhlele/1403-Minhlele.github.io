@@ -1,0 +1,136 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
+    @apply bg-slate-50 text-slate-800 dark:bg-[#090c10] dark:text-slate-200 font-sans transition-colors duration-300 antialiased;
+    overflow-x: clip;
+  }
+}
+
+/* Subtle architectural grid background */
+.bg-subtle-grid {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.dark .bg-subtle-grid {
+  background-image:
+    linear-gradient(to right, rgba(52, 211, 153, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(52, 211, 153, 0.04) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.35);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(16, 185, 129, 0.65);
+}
+
+/* Smooth entrance choreography */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.stagger-1 { animation-delay: 50ms; }
+.stagger-2 { animation-delay: 110ms; }
+.stagger-3 { animation-delay: 170ms; }
+.stagger-4 { animation-delay: 230ms; }
+
+/* Markdown Prose Styles (Dark & Light) */
+.prose-article h1 {
+  @apply text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-50 mt-6 mb-4 pb-2 border-b border-slate-200 dark:border-slate-800/80 tracking-tight;
+}
+.prose-article h2 {
+  @apply text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 mt-8 mb-3 pb-1.5 border-b border-slate-200/80 dark:border-slate-800/60 tracking-tight scroll-mt-20;
+}
+.prose-article h3 {
+  @apply text-lg font-semibold text-slate-800 dark:text-slate-200 mt-6 mb-2 scroll-mt-20;
+}
+.prose-article p {
+  @apply text-slate-700 dark:text-slate-300 leading-7 mb-4;
+}
+.prose-article a {
+  @apply text-emerald-600 dark:text-emerald-400 underline decoration-emerald-500/30 underline-offset-4 hover:decoration-emerald-400 transition-colors;
+}
+.prose-article :not(pre) > code {
+  @apply bg-slate-100 dark:bg-slate-800/80 text-emerald-700 dark:text-emerald-300 px-1.5 py-0.5 rounded font-mono text-[0.875em] border border-slate-200 dark:border-slate-700/60;
+}
+.prose-article .code-wrapper {
+  @apply my-5 rounded-xl overflow-hidden border border-slate-800 bg-[#0d1117] shadow-sm;
+}
+.prose-article pre.astro-code {
+  @apply p-4 overflow-x-auto text-sm leading-relaxed m-0 rounded-none border-0;
+  background-color: #0d1117 !important;
+}
+.prose-article ul {
+  @apply list-disc pl-6 text-slate-700 dark:text-slate-300 space-y-1.5 mb-4;
+}
+.prose-article ol {
+  @apply list-decimal pl-6 text-slate-700 dark:text-slate-300 space-y-1.5 mb-4;
+}
+.prose-article blockquote {
+  @apply border-l-2 border-emerald-500 pl-4 py-1 my-4 italic text-slate-600 dark:text-slate-400 bg-emerald-500/5 rounded-r-lg;
+}
+.prose-article img {
+  @apply rounded-xl border border-slate-200 dark:border-slate-800 shadow-lg my-6 mx-auto max-w-full cursor-zoom-in transition-transform duration-200 hover:scale-[1.005];
+}
+.prose-article table {
+  @apply w-full border-collapse my-5 text-sm block overflow-x-auto;
+}
+.prose-article th {
+  @apply text-left font-mono font-semibold text-slate-800 dark:text-slate-200 bg-slate-100 dark:bg-slate-800/60 px-3 py-2 border border-slate-200 dark:border-slate-800;
+}
+.prose-article td {
+  @apply px-3 py-2 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300;
+}
+.prose-article hr {
+  @apply border-slate-200 dark:border-slate-800 my-8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

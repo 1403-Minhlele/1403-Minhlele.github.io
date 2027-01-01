@@ -1,0 +1,179 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import QuickCards from '../components/QuickCards.astro';
+import { SKILLS, PROJECTS, EDUCATION, TIMELINE } from '../data/site';
+
+const allWriteups = (await getCollection('writeups', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+const recentWriteups = allWriteups.slice(0, 4);
+
+function formatDate(d: Date) {
+  return d.toISOString().slice(0, 10);
+}
+---
+
+<BaseLayout title="Krinoa · Security Portfolio">
+  <div class="space-y-14">
+    <!-- 01 // Overview Bento -->
+    <QuickCards writeupCount={allWriteups.length} />
+
+    <!-- 02 // Skills -->
+    <section id="skills" class="scroll-mt-20 animate-fade-up stagger-1">
+      <div class="flex items-baseline justify-between mb-4">
+        <h2 class="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+          Skills
+        </h2>
+        <span class="text-xs font-mono text-slate-500">02 // TOOLKIT</span>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        {SKILLS.map((skill) => (
+          <span class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/20 hover:border-emerald-400/50 hover:-translate-y-0.5 transition-all cursor-default">
+            {skill}
+          </span>
+        ))}
+      </div>
+    </section>
+
+    <!-- 03 // Featured Projects Preview -->
+    <section class="animate-fade-up stagger-2">
+      <div class="flex items-baseline justify-between mb-4">
+        <h2 class="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+          Projects &amp; Tools
+        </h2>
+        <a
+          href="/projects"
+          class="inline-flex items-center gap-1 text-xs font-mono text-emerald-600 dark:text-emerald-400 hover:underline"
+        >
+          <span>All projects</span>
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14M12 5l7 7-7 7"></path>
+          </svg>
+        </a>
+      </div>
+
+      <div class="divide-y divide-slate-200/80 dark:divide-slate-800/80 rounded-xl border border-slate-200/90 dark:border-slate-800/90 bg-white dark:bg-[#0d1117] overflow-hidden">
+        {PROJECTS.slice(0, 3).map((project) => (
+          <a
+            href={project.url}
+            target="_blank"
+            rel="noreferrer"
+            class="group block p-4 sm:p-5 hover:bg-slate-50 dark:hover:bg-[#111722] transition-colors"
+          >
+            <div class="flex items-start justify-between gap-4">
+              <div class="space-y-1.5 min-w-0">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <span class="font-semibold text-slate-900 dark:text-slate-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                    {project.name}
+                  </span>
+                  <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
+                    {project.tag}
+                  </span>
+                </div>
+                <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                  {project.description}
+                </p>
+              </div>
+              <svg class="w-4 h-4 shrink-0 text-slate-400 group-hover:text-emerald-500 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 mt-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 7h10v10M7 17 17 7"></path>
+              </svg>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- 04 // Recent Writeups Preview -->
+    <section class="animate-fade-up stagger-3">
+      <div class="flex items-baseline justify-between mb-4">
+        <h2 class="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+          Recent Writeups
+        </h2>
+        <a
+          href="/writeups"
+          class="inline-flex items-center gap-1 text-xs font-mono text-emerald-600 dark:text-emerald-400 hover:underline"
+        >
+          <span>All {allWriteups.length} writeups</span>
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14M12 5l7 7-7 7"></path>
+          </svg>
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        {recentWriteups.map((wu) => (
+          <a
+            href={`/writeups/${wu.id}`}
+            class="group p-4 rounded-xl bg-white dark:bg-[#0d1117] border border-slate-200/90 dark:border-slate-800/90 hover:border-emerald-500/45 dark:hover:border-emerald-500/40 shadow-sm hover:shadow-md hover:shadow-emerald-500/5 hover:-translate-y-0.5 transition-all flex flex-col justify-between gap-3"
+          >
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2 text-xs font-mono text-slate-500 dark:text-slate-400">
+                <span class="text-emerald-700 dark:text-emerald-400">{wu.data.platform}</span>
+                <span>{formatDate(wu.data.date)}</span>
+              </div>
+              <h3 class="font-semibold text-slate-900 dark:text-slate-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                {wu.data.title}
+              </h3>
+              <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-2">
+                {wu.data.summary}
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-[11px] font-mono text-slate-500">
+                #{wu.data.tags[0]}
+              </span>
+              <span class="inline-flex items-center gap-1 text-xs font-mono text-slate-400 group-hover:text-emerald-500 transition-colors">
+                Read ↗
+              </span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <!-- 05 // Education & Timeline -->
+    <section class="space-y-10 animate-fade-up stagger-4">
+      <div>
+        <div class="flex items-baseline justify-between mb-4">
+          <h2 class="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
+            Education
+          </h2>
+          <span class="text-xs font-mono text-slate-500">BACKGROUND</span>
+        </div>
+        {EDUCATION.map((edu) => (
+          <div class="flex items-start gap-3.5 p-4 rounded-xl bg-white dark:bg-[#0d1117] border border-slate-200/90 dark:border-slate-800/90">
+            <div class="p-2 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"></path>
+                <path d="M22 10v6"></path>
+                <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"></path>
+              </svg>
+            </div>
+            <div>
+              <div class="font-semibold text-slate-900 dark:text-slate-100">{edu.school}</div>
+              <div class="text-sm text-slate-600 dark:text-slate-400 mt-0.5">{edu.program}</div>
+              <div class="text-xs font-mono text-slate-500 mt-1">{edu.period}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div>
+        <h2 class="text-xl font-bold tracking-tight text-slate-900 dark:text-white mb-5">
+          Timeline
+        </h2>
+        <ol class="relative border-l border-slate-200 dark:border-slate-800 ml-2 space-y-6">
+          {TIMELINE.map((item) => (
+            <li class="pl-6 relative">
+              <span class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-4 ring-slate-50 dark:ring-[#090c10]"></span>
+              <div class="text-xs font-mono text-slate-500">{item.date}</div>
+              <div class="font-semibold text-slate-900 dark:text-slate-100 mt-0.5">{item.title}</div>
+              <p class="text-sm text-slate-600 dark:text-slate-400 mt-1">{item.detail}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
